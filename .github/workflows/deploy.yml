@@ -1,0 +1,67 @@
+name: Test and deploy
+# main    -> production stack  (student-feedback)
+# develop -> dev stack         (student-feedback-dev), safe place to try changes
+on:
+  push:
+    branches: [main, develop]
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+env:
+  AWS_REGION: ap-southeast-2
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Pick environment
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            echo "STACK=student-feedback" >> $GITHUB_ENV
+            echo "IS_PROD=true" >> $GITHUB_ENV
+          else
+            echo "STACK=student-feedback-dev" >> $GITHUB_ENV
+            echo "IS_PROD=false" >> $GITHUB_ENV
+          fi
+      - name: Lint and unit tests
+        run: |
+          pip install pyyaml cfn-lint boto3
+          cfn-lint template.yaml
+          node --check web/app.js
+          python -m unittest discover -s tests -v
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy infrastructure
+        run: |
+          # Optional settings come from repository variables. Dev never uses CloudFront, SES or a custom domain.
+          CF=false; SES_ARN=""; SES_FROM=""; DOMAIN=""; CERT=""; ZONE=""
+          if [ "$IS_PROD" = "true" ]; then
+            CF="${{ vars.USE_CLOUDFRONT || 'false' }}"; SES_ARN="${{ vars.SES_IDENTITY_ARN }}"; SES_FROM="${{ vars.SES_FROM_ADDRESS }}"
+            DOMAIN="${{ vars.DOMAIN_NAME }}"; CERT="${{ vars.CERTIFICATE_ARN }}"; ZONE="${{ vars.HOSTED_ZONE_ID }}"
+          fi
+          aws cloudformation deploy --template-file template.yaml --stack-name "$STACK" \
+            --capabilities CAPABILITY_IAM \
+            --parameter-overrides NotificationEmail="${{ secrets.NOTIFY_EMAIL }}" UseCloudFront="$CF" \
+              SesIdentityArn="$SES_ARN" SesFromAddress="$SES_FROM" DomainName="$DOMAIN" CertificateArn="$CERT" HostedZoneId="$ZONE" \
+            --no-fail-on-empty-changeset
+      - name: Publish website
+        run: |
+          out() { aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+          SITE="$(out WebsiteUrl)"
+          cat > web/config.js <<CFG
+          window.APP_CONFIG = { API_URL: "$(out ApiUrl)", CLIENT_ID: "$(out UserPoolClientId)", REGION: "$AWS_REGION" };
+          CFG
+          CONTACT="${{ vars.CONTACT_EMAIL || secrets.NOTIFY_EMAIL }}"
+          sed -i "s|__SITE_URL__|$SITE|g; s|__CONTACT_EMAIL__|$CONTACT|g" web/index.html web/privacy.html
+          aws s3 sync web "s3://$(out BucketName)" --delete
+          echo "SITE=$SITE" >> $GITHUB_ENV
+          echo "Live at $SITE"
+      - name: End-to-end smoke test
+        run: python scripts/e2e_smoke.py

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CoursePulse - Course feedback for students and faculty</title>
+<meta name="description" content="Share course feedback with CoursePulse. Sign in with your verified college email.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CoursePulse - Course feedback">
+<meta property="og:description" content="Share clear, useful feedback about your courses.">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:image" content="__SITE_URL__/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><i aria-hidden="true">✦</i>CoursePulse</div>
+  <div class="right"><span id="role" class="badge" hidden></span><span id="who" class="who"></span>
+    <button class="btn sec sm" id="theme" aria-label="Switch light or dark theme"></button>
+    <button class="btn sec sm" id="out" hidden>Sign out</button></div>
+</div></header>
+
+<main class="wrap">
+<noscript><p class="card">CoursePulse needs JavaScript to run. Please enable it and reload.</p></noscript>
+<section id="auth" class="hero">
+  <div>
+    <span class="eyebrow">Course feedback</span>
+    <h1>Help make your courses <em>better</em>.</h1>
+    <p class="mute intro-copy">Share thoughtful feedback on your courses. Your input helps faculty understand what works and what can improve.</p>
+    <div class="perks"><span>College email sign-in</span><span>One review per course</span><span>Anonymous reviews available</span></div>
+    <div class="mock" aria-hidden="true">
+      <div class="preview-label">A better learning experience starts with</div>
+      <div class="preview-points"><span>Clear feedback</span><span>Useful insights</span><span>Small improvements</span></div>
+    </div>
+  </div>
+  <div class="card auth-card">
+    <h2 id="ah">Welcome back</h2><p id="as" class="mute small" style="margin:0 0 20px">Sign in to share course feedback.</p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Sign in or create account">
+      <button id="tIn" class="on" role="tab" aria-selected="true" aria-controls="f1" type="button">Sign in</button>
+      <button id="tUp" role="tab" aria-selected="false" aria-controls="f1" tabindex="-1" type="button">Create account</button>
+    </div>
+    <form id="f1" role="tabpanel">
+      <label>College email<input id="em" type="email" autocomplete="username" placeholder="you@vit.edu" required></label>
+      <label>Password<input id="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+      <label class="chk"><input type="checkbox" id="show"> Show password</label>
+      <label class="chk"><input type="checkbox" id="keep"> Keep me signed in</label>
+      <button class="btn full" id="go">Sign in</button>
+    </form>
+    <p id="links" class="small" style="margin:14px 0 0"><button type="button" class="link" id="lForgot">Forgot password?</button> · <button type="button" class="link" id="lCode">Have a verification code?</button></p>
+    <form id="f2" hidden>
+      <p class="mute small">Enter the verification code sent to your email.</p>
+      <label>Verification code<input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" required></label>
+      <button class="btn full">Verify and continue</button>
+      <p class="small" style="margin:12px 0 0"><button type="button" class="link" id="resend">Resend code</button> · <button type="button" class="link back">Back to sign in</button></p>
+    </form>
+    <form id="f3" hidden>
+      <p class="mute small">Enter your email to receive a password reset code.</p>
+      <label>Email<input id="fe" type="email" required></label>
+      <div id="f3b" hidden>
+        <label>Reset code<input id="fc" type="text" inputmode="numeric" autocomplete="one-time-code"></label>
+        <label>New password<input id="fp" type="password" autocomplete="new-password" minlength="8"></label>
+      </div>
+      <button class="btn full" id="f3go">Send reset code</button>
+      <p class="small" style="margin:12px 0 0"><button type="button" class="link back">Back to sign in</button></p>
+    </form>
+    <p id="am" class="msg" role="status" aria-live="polite"></p>
+    <p class="mute small" id="hint" hidden>Use at least 8 characters, including uppercase and lowercase letters, a number, and a symbol. Registration requires a @vit.edu address.</p>
+    <p class="mute small" style="margin:10px 0 0">By continuing you agree to the <a href="privacy.html">privacy notice</a>.</p>
+  </div>
+</section>
+<section id="app" hidden aria-live="polite"><div id="view"></div></section>
+</main>
+<footer class="foot">CoursePulse · Feedback handled securely · <a href="privacy.html">Privacy</a> · <a class="contact" href="mailto:__CONTACT_EMAIL__">Contact</a></footer>
+<div id="modal" class="modal" hidden></div><canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

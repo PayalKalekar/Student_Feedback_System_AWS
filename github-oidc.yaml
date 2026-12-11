@@ -1,0 +1,35 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: One-time setup. Lets GitHub Actions deploy to this AWS account using short-lived OIDC credentials (no stored access keys).
+Parameters:
+  GitHubRepo:
+    Type: String
+    Description: Your repo as username/repository (case-sensitive)
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+      ThumbprintList: [6938fd4d98bab03faadb97b34396831e3780aea1]
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: github-actions-deploy
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHubOidcProvider }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub:     # production (main) and dev (develop) branches only
+                  - !Sub repo:${GitHubRepo}:ref:refs/heads/main
+                  - !Sub repo:${GitHubRepo}:ref:refs/heads/develop
+      # Broad for simplicity in a personal demo account; scope this down in a production account.
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/AdministratorAccess]
+Outputs:
+  RoleArn:
+    Value: !GetAtt DeployRole.Arn

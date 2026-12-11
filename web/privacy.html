@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Privacy notice - CoursePulse</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
+<style>.doc{max-width:720px}.doc h2{margin:28px 0 6px}.doc li{margin:4px 0}</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo"><i aria-hidden="true">✦</i>CoursePulse</div><a class="btn sec sm" href="index.html" style="text-decoration:none">Back to app</a></div></header>
+<main class="wrap doc">
+  <h1>Privacy notice</h1>
+  <p class="mute">Short version: we collect only what is needed to run course feedback, and we tell you plainly who can see it.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li>Your college email address and a password (stored only as a protected hash by Amazon Cognito; we never see it).</li>
+    <li>Your reviews: ratings for each question, your comment, the course, and the date and time.</li>
+    <li>An automatic label for each comment (positive, neutral, mixed or negative), produced by Amazon Comprehend.</li>
+  </ul>
+
+  <h2>Who can see what</h2>
+  <ul>
+    <li><b>You</b> see your own reviews and can edit or withdraw them while a course's feedback window is open.</li>
+    <li><b>Faculty</b> see reviews for the courses they teach. Your name appears unless you chose to submit anonymously.</li>
+    <li><b>Administrators</b> see reviews for all courses, again with your name hidden on anonymous reviews.</li>
+  </ul>
+
+  <h2>What "anonymous" means here</h2>
+  <p>Anonymous reviews never show your name or email to faculty or administrators in the app, in exports, or in the API. To enforce one review per course and let you edit or withdraw it, the system keeps a private account identifier next to the review. Someone with direct access to the AWS database could in theory link the two, so anonymity here means "hidden from faculty and course administrators", not "impossible for anyone to trace".</p>
+
+  <h2>Emails we send</h2>
+  <p>Verification and password-reset codes to you. When you finish reviewing every course, the administrator receives a notice naming you. It never contains your ratings or comments.</p>
+
+  <h2>Where it is stored and for how long</h2>
+  <p>Data is stored in Amazon Web Services in the Asia Pacific (Sydney) region. Comment text is sent to Amazon Comprehend in the same region for sentiment analysis. Reviews are kept until an administrator removes them. If you tick "Keep me signed in", a sign-in token is stored in your browser until you sign out.</p>
+
+  <h2>Your choices</h2>
+  <p>You can withdraw a review while its window is open. To ask for your account or reviews to be deleted, contact us.</p>
+  <p><a class="contact" href="mailto:__CONTACT_EMAIL__">Contact the administrator</a></p>
+</main>
+<footer class="foot">CoursePulse · <a href="index.html">Home</a></footer>
+<script>document.querySelectorAll("a.contact").forEach(function(a){if((a.getAttribute("href")||"").indexOf("__CONTACT")>-1)a.hidden=true})</script>
+</body>
+</html>
